@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Voice Cloner Studio</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-950 text-gray-100 min-h-screen flex flex-col items-center justify-center p-6">
+    <div class="w-full max-w-3xl bg-gray-900 border border-gray-800 rounded-2xl p-8 shadow-2xl">
+        <h1 class="text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-600 mb-6 text-center">
+            Infinite Voice Cloner Studio
+        </h1>
+
+        <form id="cloningForm" class="space-y-6">
+            <div>
+                <label class="block text-sm font-medium text-gray-300 mb-2">1. Upload Voice Sample (Clear Audio, 5-10s)</label>
+                <input type="file" id="audioFile" accept="audio/*" required 
+                    class="w-full text-sm text-gray-400 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-sm file:font-semibold file:bg-purple-600 file:text-white hover:file:bg-purple-700 cursor-pointer bg-gray-950 border border-gray-800 rounded-xl p-2">
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-gray-300 mb-2">2. Select Language</label>
+                <select id="language" class="w-full bg-gray-950 border border-gray-800 rounded-xl p-3 text-gray-200 focus:outline-none focus:border-purple-500">
+                    <option value="en">English</option>
+                    <option value="ru">Russian (Русский)</option>
+                    <option value="hi">Hindi (हिन्दी)</option>
+                    <option value="ur">Urdu (اردو)</option>
+                </select>
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-gray-300 mb-2">3. Paste Text (75,000+ Characters Allowed)</label>
+                <textarea id="text" rows="8" placeholder="Paste your script here..." required
+                    class="w-full bg-gray-950 border border-gray-800 rounded-xl p-4 text-gray-200 focus:outline-none focus:border-purple-500 resize-y"></textarea>
+            </div>
+
+            <button type="submit" id="generateBtn" 
+                class="w-full bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white font-bold py-3.5 rounded-xl transition shadow-lg text-lg">
+                Generate Cloned Voice
+            </button>
+        </form>
+
+        <div id="resultSection" class="mt-8 hidden text-center space-y-4">
+            <p id="statusText" class="text-purple-400 font-medium">Processing your audio...</p>
+            <audio id="audioPlayer" controls class="w-full hidden"></audio>
+            <a id="downloadBtn" class="inline-block bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-6 rounded-xl hidden">Download Generated Audio</a>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('cloningForm');
+        const generateBtn = document.getElementById('generateBtn');
+        const resultSection = document.getElementById('resultSection');
+        const statusText = document.getElementById('statusText');
+        const audioPlayer = document.getElementById('audioPlayer');
+        const downloadBtn = document.getElementById('downloadBtn');
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            generateBtn.disabled = true;
+            generateBtn.innerText = "Generating (Please Wait)...";
+            resultSection.classList.remove('hidden');
+            audioPlayer.classList.add('hidden');
+            downloadBtn.classList.add('hidden');
+            statusText.innerText = "Connecting to AI Backend...";
+
+            // Yahan ap apna Hugging Face ya free backend ka link lagao ge
+            const backendUrl = "HUGGINGFACE_SPACE_API_URL_HERE"; 
+
+            const formData = new FormData();
+            formData.append('audio_file', document.getElementById('audioFile').files[0]);
+            formData.append('language', document.getElementById('language').value);
+            formData.append('text', document.getElementById('text').value);
+
+            try {
+                const response = await fetch(backendUrl + '/generate', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (!response.ok) throw new Error('Generation failed.');
+
+                const blob = await response.blob();
+                const audioUrl = URL.createObjectURL(blob);
+
+                audioPlayer.src = audioUrl;
+                audioPlayer.classList.remove('hidden');
+                
+                downloadBtn.href = audioUrl;
+                downloadBtn.classList.remove('hidden');
+                
+                statusText.innerText = "Generation Complete!";
+            } catch (err) {
+                statusText.innerText = "Error: Backend link connect nahi hua ya setup nahi hai.";
+            } finally {
+                generateBtn.disabled = false;
+                generateBtn.innerText = "Generate Cloned Voice";
+            }
+        });
+    </script>
+</body>
+</html>
